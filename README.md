@@ -1,58 +1,208 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Book & Author Management API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+پیاده‌سازی یک API مدیریت کتاب و نویسنده با Laravel، شامل احراز هویت توکن‌محور و عملیات کامل مدیریتی روی دو موجودیت مرتبط.
 
-## About Laravel
+## درباره‌ی پروژه
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+این API به کاربران احراز هویت‌شده اجازه می‌دهد نویسندگان و کتاب‌ها را مدیریت کنند. هر کتاب به یک نویسنده مرتبط است و در خروجی همراه با اطلاعات کامل نویسنده‌اش بازگردانده می‌شود. علاوه بر عملیات پایه‌ی CRUD، امکان فیلترسازی کتاب‌ها بر اساس ژانر، نویسنده، و سال انتشار نیز فراهم شده است.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+پروژه به‌عنوان کار پایانی دوره‌ی کارآموزی توسعه یافته و در طول پیاده‌سازی، تمرکز بر رعایت اصول استاندارد Laravel (Eloquent Relationships، Route Model Binding، Form Validation، و Eager Loading) بوده است.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## پشته‌ی فناوری
 
-## Learning Laravel
+| لایه | فناوری |
+|---|---|
+| زبان | PHP 8.3 |
+| فریم‌ورک | Laravel 13 |
+| پایگاه‌داده | MySQL |
+| احراز هویت | Laravel Sanctum |
+| محیط توسعه | Laragon |
+| ابزار تست | Postman |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## معماری داده
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+پروژه از دو موجودیت اصلی با رابطه‌ی یک‌به‌چند تشکیل شده است:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+Author (1) ──────< (N) Book
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+| موجودیت | فیلدها |
+|---|---|
+| **Author** | `id`, `name`, `nationality`, `birth_date`, `created_at`, `updated_at` |
+| **Book** | `id`, `title`, `genre`, `published_year`, `author_id`, `created_at`, `updated_at` |
 
-## Contributing
+رابطه در سطح مدل به این صورت تعریف شده است:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```php
+// Author.php
+public function books(): HasMany
+{
+    return $this->hasMany(Book::class);
+}
 
-## Code of Conduct
+// Book.php
+public function author(): BelongsTo
+{
+    return $this->belongsTo(Author::class);
+}
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## راه‌اندازی محیط توسعه
 
-## Security Vulnerabilities
+### پیش‌نیازها
+| ابزار | نسخه‌ی حداقلی |
+|---|---|
+| PHP | 8.1 |
+| Composer | آخرین نسخه |
+| MySQL | 5.7+ |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### مراحل
 
-## License
+```bash
+git clone https://github.com/razieh-hs/book_author_api.git
+cd book_author_api
+composer install
+cp .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+پیکربندی اتصال به پایگاه‌داده در فایل `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=book_author_api
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+اجرای مایگریشن‌ها و راه‌اندازی سرور توسعه:
+
+```bash
+php artisan migrate
+php artisan serve
+```
+
+آدرس پیش‌فرض سرویس: `http://127.0.0.1:8000`
+
+## احراز هویت
+
+احراز هویت با Laravel Sanctum و به‌صورت Token-based پیاده‌سازی شده است. پس از ثبت‌نام یا ورود موفق، یک توکن دسترسی صادر می‌شود که باید در تمام درخواست‌های بعدی (به‌جز ثبت‌نام و ورود) در هدر ارسال شود:
+
+```
+Authorization: Bearer {token}
+```
+
+| Method | Endpoint | نیازمند توکن |
+|---|---|---|
+| `POST` | `/api/register` | خیر |
+| `POST` | `/api/login` | خیر |
+| `POST` | `/api/logout` | بله |
+
+**نمونه‌ی ثبت‌نام:**
+
+درخواست:
+```json
+{
+  "name": "Razieh Hosseini",
+  "email": "razieh@example.com",
+  "password": "123456"
+}
+```
+
+پاسخ `201 Created`:
+```json
+{
+  "message": "User registered successfully",
+  "token": "1|abcdef123456..."
+}
+```
+
+## Endpoint های نویسندگان
+
+| Method | Endpoint | ورودی | پاسخ موفق |
+|---|---|---|---|
+| `GET` | `/api/authors` | - | `200` لیست نویسندگان |
+| `GET` | `/api/authors/{id}` | - | `200` یک نویسنده |
+| `POST` | `/api/authors` | `name*, nationality, birth_date` | `201` نویسنده‌ی ساخته‌شده |
+| `PUT` | `/api/authors/{id}` | هر فیلد به‌صورت اختیاری | `200` نویسنده‌ی به‌روزشده |
+| `DELETE` | `/api/authors/{id}` | - | `200` پیام تایید حذف |
+
+*ستاره به معنای فیلد الزامی است.*
+
+## Endpoint های کتاب‌ها
+
+| Method | Endpoint | ورودی | پاسخ موفق |
+|---|---|---|---|
+| `GET` | `/api/books` | Query params اختیاری برای فیلتر | `200` لیست کتاب‌ها (همراه نویسنده) |
+| `GET` | `/api/books/{id}` | - | `200` یک کتاب (همراه نویسنده) |
+| `POST` | `/api/books` | `title*, author_id*, genre, published_year` | `201` کتاب ساخته‌شده |
+| `PUT` | `/api/books/{id}` | هر فیلد به‌صورت اختیاری | `200` کتاب به‌روزشده |
+| `DELETE` | `/api/books/{id}` | - | `200` پیام تایید حذف |
+
+**فیلترسازی** از طریق Query String و قابل ترکیب:
+
+```
+GET /api/books?genre=Fiction
+GET /api/books?author_id=3
+GET /api/books?published_year=1949
+GET /api/books?genre=Fiction&published_year=1987
+```
+
+**نمونه‌ی پاسخ (شامل اطلاعات نویسنده):**
+```json
+{
+  "id": 4,
+  "title": "1984",
+  "genre": "Dystopian",
+  "published_year": 1949,
+  "author_id": 3,
+  "author": {
+    "id": 3,
+    "name": "George Orwell",
+    "nationality": "British",
+    "birth_date": "1903-06-25"
+  }
+}
+```
+
+## اعتبارسنجی و مدیریت خطا
+
+تمام ورودی‌ها پیش از پردازش، توسط لایه‌ی Validation لاراول بررسی می‌شوند:
+
+| بررسی | نتیجه در صورت نقض |
+|---|---|
+| فیلدهای الزامی خالی باشند | `422 Unprocessable Content` |
+| ایمیل قبلاً ثبت شده باشد | `422` با پیام مشخص |
+| `author_id` در جدول authors وجود نداشته باشد | `422` (قانون `exists:authors,id`) |
+| رکورد درخواستی (نویسنده/کتاب) یافت نشود | `404 Not Found` (خودکار توسط Route Model Binding) |
+| ورود با اطلاعات نادرست | `401 Unauthorized` |
+| دسترسی بدون توکن معتبر به مسیر محافظت‌شده | `401 Unauthorized` |
+
+## نکات پیاده‌سازی
+
+**Route Model Binding**
+در متدهای `show`، `update`، و `destroy`، پارامتر مسیر مستقیماً به‌عنوان نمونه‌ی مدل (به‌جای شناسه‌ی خام) دریافت می‌شود. جست‌وجوی رکورد و بازگرداندن خطای ۴۰۴ در صورت عدم وجود، به‌صورت خودکار توسط فریم‌ورک انجام می‌شود.
+
+**Eager Loading**
+برای جلوگیری از مشکل N+1 Query هنگام بازگرداندن اطلاعات نویسنده در کنار هر کتاب، از `with('author')` در کوئری فهرست و `load('author')` پس از عملیات ایجاد/ویرایش استفاده شده است.
+
+**رمزنگاری اطلاعات حساس**
+رمز عبور کاربران با تابع `Hash::make()` پیش از ذخیره در پایگاه‌داده رمزنگاری می‌شود و در هیچ نقطه‌ای به‌صورت متن ساده ذخیره یا بازگردانده نمی‌شود.
+
+**اصلاح نوع داده‌ی published_year**
+در نسخه‌ی اولیه، این ستون از نوع `YEAR` تعریف شده بود که در MySQL تنها بازه‌ی سال ۱۹۰۱ تا ۲۱۵۵ را پشتیبانی می‌کند. برای پشتیبانی از آثار قدیمی‌تر (مانند کتاب‌های قرن نوزدهم)، این ستون طی یک مایگریشن اصلاحی به نوع `integer` تغییر یافت.
+
+## روش تست
+
+تمام Endpoint ها با Postman و برای هر دو حالت موفق و ناموفق تست شده‌اند. مراحل کلی تست:
+
+1. ثبت‌نام یا ورود برای دریافت توکن
+2. تنظیم توکن در تب Authorization به‌صورت Bearer Token
+3. اجرای عملیات CRUD روی نویسندگان و کتاب‌ها
+4. بررسی فیلترها به‌صورت مجزا و ترکیبی
+5. بررسی سناریوهای خطا (اعتبارسنجی، عدم وجود توکن، ارجاع نامعتبر)
+
+
